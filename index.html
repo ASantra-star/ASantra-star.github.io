@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS/ORBIT — Aaratrika Santra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #05060c;
+    --deep-space: #0b0e1e;
+    --panel: #10142a;
+    --panel-hover: #171c38;
+    --nebula: #8b5cf6;
+    --nebula-soft: #a78bfa;
+    --cyan: #22d3ee;
+    --gold: #f5c242;
+    --text: #e8e9f3;
+    --text-dim: #8b90ad;
+    --text-faint: #565c7e;
+    --line: rgba(139,146,173,0.14);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--void);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ---------- starfield ---------- */
+  #stars, #stars2, #stars3{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+  .star{
+    position:absolute; background:#fff; border-radius:50%;
+    animation:twinkle var(--dur,4s) ease-in-out infinite;
+    opacity:.5;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.15; transform:scale(1);}
+    50%{opacity:1; transform:scale(1.3);}
+  }
+
+  .comet{
+    position:fixed; top:-10%; left:110%; width:2px; height:2px;
+    z-index:1; pointer-events:none;
+    animation:streak 9s linear infinite;
+    animation-delay:2s;
+  }
+  .comet::after{
+    content:''; position:absolute; width:140px; height:1px;
+    background:linear-gradient(90deg, rgba(34,211,238,0.9), transparent);
+    right:0; top:0; transform:rotate(35deg); transform-origin:right center;
+  }
+  @keyframes streak{
+    0%{ transform: translate(0,0); opacity:0; }
+    5%{ opacity:1; }
+    45%{ opacity:1; }
+    55%{ transform: translate(-140vw, 90vh); opacity:0; }
+    100%{ opacity:0; }
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 56px;
+    background:linear-gradient(180deg, rgba(5,6,12,0.95) 10%, rgba(5,6,12,0));
+    backdrop-filter:blur(6px);
+  }
+  .logo{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size:22px; letter-spacing:1px;
+    color:var(--text);
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo span{color:var(--nebula-soft);}
+  .logo .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--cyan); box-shadow:0 0 12px 2px var(--cyan);
+    display:inline-block;
+  }
+  nav ul{
+    list-style:none; display:flex; gap:34px;
+  }
+  nav a{
+    color:var(--text-dim); text-decoration:none; font-size:13px;
+    letter-spacing:.6px; text-transform:uppercase; font-weight:500;
+    transition:color .25s;
+  }
+  nav a:hover, nav a:focus-visible{color:var(--cyan);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; z-index:2;
+    min-height:92vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:0 56px;
+    max-width:980px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--cyan); font-size:13px; letter-spacing:2px;
+    text-transform:uppercase; margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:''; width:26px; height:1px; background:var(--cyan);
+  }
+  .hero h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(42px, 6.2vw, 84px);
+    line-height:1.02;
+    background:linear-gradient(120deg,#fff 30%, var(--nebula-soft) 65%, var(--cyan) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:22px;
+  }
+  .hero p.tagline{
+    font-size:18px; color:var(--text-dim); max-width:620px; line-height:1.65;
+    margin-bottom:34px; font-weight:300;
+  }
+  .hero-meta{
+    display:flex; gap:28px; flex-wrap:wrap; margin-bottom:38px;
+  }
+  .meta-chip{
+    font-family:'JetBrains Mono', monospace; font-size:12px;
+    color:var(--text-faint); border:1px solid var(--line);
+    padding:7px 14px; border-radius:20px; letter-spacing:.4px;
+  }
+  .meta-chip b{color:var(--gold); font-weight:500;}
+  .hero-actions{display:flex; gap:16px; align-items:center;}
+  .btn-play{
+    background:var(--text); color:var(--void); border:none;
+    padding:14px 30px; font-weight:600; font-size:14px;
+    border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:10px;
+    transition:transform .2s, box-shadow .2s;
+    font-family:'Inter',sans-serif;
+  }
+  .btn-play:hover{transform:translateY(-2px); box-shadow:0 8px 30px rgba(255,255,255,0.15);}
+  .btn-ghost{
+    background:rgba(139,146,173,0.14); color:var(--text);
+    border:1px solid var(--line); padding:14px 28px; border-radius:6px;
+    font-weight:600; font-size:14px; cursor:pointer; text-decoration:none;
+    transition:background .2s;
+  }
+  .btn-ghost:hover{background:rgba(139,146,173,0.26);}
+
+  .orbit-graphic{
+    position:absolute; right:-140px; top:50%; transform:translateY(-50%);
+    width:520px; height:520px; z-index:-1; opacity:.85;
+    pointer-events:none;
+  }
+  .orbit-ring{
+    position:absolute; border:1px solid rgba(139,92,246,0.25);
+    border-radius:50%; top:50%; left:50%;
+  }
+  .r1{width:200px; height:200px; margin:-100px 0 0 -100px; animation:spin 30s linear infinite;}
+  .r2{width:340px; height:340px; margin:-170px 0 0 -170px; border-color:rgba(34,211,238,0.18); animation:spin 46s linear infinite reverse;}
+  .r3{width:480px; height:480px; margin:-240px 0 0 -240px; border-color:rgba(245,194,66,0.12); animation:spin 70s linear infinite;}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  .planet-core{
+    position:absolute; top:50%; left:50%; width:90px; height:90px;
+    margin:-45px 0 0 -45px; border-radius:50%;
+    background:radial-gradient(circle at 32% 30%, #b79bfb, #6d3fd6 55%, #2d1a5e 100%);
+    box-shadow:0 0 60px 10px rgba(139,92,246,0.35);
+  }
+  .sat{
+    position:absolute; width:10px; height:10px; border-radius:50%;
+    background:var(--cyan); box-shadow:0 0 10px 3px var(--cyan);
+    top:-5px; left:50%; margin-left:-5px;
+  }
+
+  section{position:relative; z-index:2; padding:70px 0 20px;}
+  .section-head{
+    padding:0 56px; display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:26px;
+  }
+  .section-head h2{
+    font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:600;
+    display:flex; align-items:center; gap:12px;
+  }
+  .section-head .idx{
+    font-family:'JetBrains Mono', monospace; color:var(--text-faint); font-size:13px;
+  }
+  .section-sub{
+    padding:0 56px; color:var(--text-dim); font-size:14px; margin-top:-16px; margin-bottom:28px; max-width:640px;
+  }
+
+  /* ---------- row / cards ---------- */
+  .row-scroll{
+    display:flex; gap:20px; overflow-x:auto; padding:6px 56px 26px;
+    scrollbar-width:thin; scrollbar-color:var(--nebula) transparent;
+  }
+  .row-scroll::-webkit-scrollbar{height:6px;}
+  .row-scroll::-webkit-scrollbar-thumb{background:var(--nebula); border-radius:10px;}
+
+  .card{
+    flex:0 0 auto; width:340px;
+    background:linear-gradient(160deg, var(--panel), var(--deep-space));
+    border:1px solid var(--line); border-radius:14px;
+    padding:26px; cursor:default;
+    transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+    position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--nebula), var(--cyan));
+    transform:scaleX(0); transform-origin:left; transition:transform .35s ease;
+  }
+  .card:hover{
+    transform:translateY(-8px);
+    border-color:rgba(139,92,246,0.5);
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  }
+  .card:hover::before{transform:scaleX(1);}
+
+  .card-tag{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:1px;
+    color:var(--cyan); text-transform:uppercase; margin-bottom:12px; display:inline-block;
+  }
+  .card h3{
+    font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:600; margin-bottom:6px;
+    line-height:1.3;
+  }
+  .card .studio{
+    font-size:13px; color:var(--gold); margin-bottom:14px; font-weight:500;
+  }
+  .card ul{
+    list-style:none; display:flex; flex-direction:column; gap:9px;
+  }
+  .card li{
+    font-size:13.5px; color:var(--text-dim); line-height:1.55; padding-left:16px; position:relative;
+  }
+  .card li::before{
+    content:'▸'; position:absolute; left:0; color:var(--nebula-soft); font-size:11px; top:2px;
+  }
+  .badge{
+    position:absolute; top:20px; right:22px;
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-faint);
+    border:1px solid var(--line); padding:3px 9px; border-radius:20px;
+  }
+
+  .stack{
+    display:flex; flex-wrap:wrap; gap:7px; margin-top:16px;
+  }
+  .pill{
+    font-size:11px; font-family:'JetBrains Mono', monospace;
+    background:rgba(139,92,246,0.1); color:var(--nebula-soft);
+    padding:4px 10px; border-radius:20px; border:1px solid rgba(139,92,246,0.25);
+  }
+
+  /* ---------- certifications: mission log ---------- */
+  .cert-grid{
+    padding:0 56px; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr));
+    gap:16px;
+  }
+  .cert{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; display:flex; gap:14px; align-items:flex-start;
+    transition:border-color .25s, background .25s;
+  }
+  .cert:hover{border-color:var(--gold); background:var(--panel-hover);}
+  .cert-icon{
+    width:34px; height:34px; flex:0 0 34px; border-radius:8px;
+    background:linear-gradient(135deg, var(--gold), #a86f1c);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--void); font-size:14px;
+  }
+  .cert h4{font-size:14.5px; font-weight:600; margin-bottom:4px; line-height:1.4;}
+  .cert p{font-size:12.5px; color:var(--text-faint); font-family:'JetBrains Mono', monospace;}
+
+  /* ---------- about ---------- */
+  .about-wrap{
+    padding:0 56px; display:grid; grid-template-columns:1fr 1.3fr; gap:60px; align-items:center;
+  }
+  .about-visual{
+    aspect-ratio:1; border-radius:20px; position:relative;
+    background:radial-gradient(circle at 30% 30%, #1c2350, #05060c 75%);
+    border:1px solid var(--line); overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .about-visual .core{
+    width:46%; aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #c9b3ff, #7c4fe0 50%, #241454 100%);
+    box-shadow:0 0 90px 20px rgba(139,92,246,0.35);
+    position:relative; z-index:2;
+  }
+  .about-visual .ring{
+    position:absolute; border:1px solid rgba(34,211,238,0.3); border-radius:50%;
+  }
+  .about-visual .ring1{width:70%; aspect-ratio:1; animation:spin 40s linear infinite;}
+  .about-visual .ring2{width:88%; aspect-ratio:1; border-color:rgba(245,194,66,0.2); animation:spin 60s linear infinite reverse;}
+
+  .about-text p{
+    color:var(--text-dim); font-size:15.5px; line-height:1.85; margin-bottom:18px; font-weight:300;
+  }
+  .about-text p b{color:var(--text); font-weight:500;}
+  .about-text .signature{
+    font-family:'Space Grotesk', sans-serif; color:var(--cyan); font-size:15px; margin-top:8px;
+  }
+
+  /* ---------- hobbies : recommended for you ---------- */
+  .hobby-grid{
+    padding:0 56px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:18px;
+  }
+  .hobby{
+    background:linear-gradient(160deg, var(--panel), var(--deep-space));
+    border:1px solid var(--line); border-radius:12px; padding:24px 20px;
+    text-align:center; transition:transform .3s, border-color .3s;
+  }
+  .hobby:hover{transform:translateY(-6px); border-color:var(--cyan);}
+  .hobby .emoji{font-size:30px; margin-bottom:12px; display:block;}
+  .hobby h4{font-size:14px; font-weight:600; margin-bottom:6px; font-family:'Space Grotesk',sans-serif;}
+  .hobby p{font-size:12px; color:var(--text-faint); line-height:1.5;}
+  .match{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--gold);
+    margin-top:10px; display:block;
+  }
+
+  footer{
+    position:relative; z-index:2; text-align:center; padding:60px 20px 40px;
+    color:var(--text-faint); font-size:13px; border-top:1px solid var(--line); margin-top:60px;
+  }
+  footer .logo{justify-content:center; margin-bottom:14px;}
+  footer .transmission{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:1px; color:var(--text-faint);
+  }
+
+  @media (max-width:900px){
+    header, .hero, .section-head, .section-sub, .cert-grid, .about-wrap, .hobby-grid, .row-scroll{
+      padding-left:22px; padding-right:22px;
+    }
+    .about-wrap{grid-template-columns:1fr;}
+    .about-visual{max-width:280px; margin:0 auto;}
+    nav ul{gap:18px;}
+    .orbit-graphic{display:none;}
+  }
+  @media (max-width:560px){
+    nav ul{display:none;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition:none !important;}
+  }
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--cyan); outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="comet"></div>
+
+<header>
+  <div class="logo"><span class="dot"></span>ORBIT<span>.OS</span></div>
+  <nav>
+    <ul>
+      <li><a href="#originals">Originals</a></li>
+      <li><a href="#projects">Now Streaming</a></li>
+      <li><a href="#certs">Mission Log</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#hobbies">For You</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="orbit-graphic">
+    <div class="orbit-ring r3"></div>
+    <div class="orbit-ring r2"></div>
+    <div class="orbit-ring r1"></div>
+    <div class="planet-core"></div>
+    <div class="sat"></div>
+  </div>
+  <div class="eyebrow">A New Series &nbsp;•&nbsp; Now Streaming</div>
+  <h1>Aaratrika Santra</h1>
+  <p class="tagline">Data scientist charting the space between raw data and reliable AI — building
+  pipelines, chunking strategies, and datasets that keep language models honest. Currently in orbit
+  around NLP, RAG systems, and human-centered machine learning.</p>
+  <div class="hero-meta">
+    <div class="meta-chip">Genre: <b>Data Science / NLP</b></div>
+    <div class="meta-chip">Status: <b>Currently Streaming</b></div>
+    <div class="meta-chip">Origin: <b>XIM University</b></div>
+  </div>
+  <div class="hero-actions">
+    <button class="btn-play">▶ &nbsp;Play Experience</button>
+    <a href="#projects" class="btn-ghost">More Info</a>
+  </div>
+</section>
+
+<section id="originals">
+  <div class="section-head"><h2><span class="idx">01</span> Originals — Experience</h2></div>
+  <p class="section-sub">Two seasons of hands-on data work, from steel plants to AI startups.</p>
+  <div class="row-scroll">
+
+    <div class="card">
+      <span class="badge">Ongoing</span>
+      <span class="card-tag">Season 2 · Present</span>
+      <h3>Data Science Intern</h3>
+      <div class="studio">Purezza Technologies</div>
+      <ul>
+        <li>Designed and automated data validation pipelines in Python to build high-quality datasets for AI models.</li>
+        <li>Performed NLP text annotation — NER and text classification — using spaCy to prepare training data.</li>
+        <li>Built and validated computer vision datasets with OpenCV for clean, high-quality model inputs.</li>
+        <li>Collaborated cross-functionally on annotation guidelines, helping shape datasets spanning millions of rows.</li>
+      </ul>
+      <div class="stack">
+        <span class="pill">Python</span><span class="pill">spaCy</span><span class="pill">OpenCV</span><span class="pill">Pandas</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge">Season 1</span>
+      <span class="card-tag">Apr — Jun 2024</span>
+      <h3>Production Planning &amp; Scheduling Intern</h3>
+      <div class="studio">TATA STEEL</div>
+      <ul>
+        <li>Automated data preprocessing scripts, cutting manual data-handling time significantly for the Transformation department.</li>
+        <li>Designed ETL workflows to extract and load SAP data, preserving integrity for production analysis.</li>
+        <li>Built interactive Tableau dashboards for KPI visualization, surfacing a key inefficiency in Hot Metal Optimization.</li>
+      </ul>
+      <div class="stack">
+        <span class="pill">Python</span><span class="pill">SAP</span><span class="pill">Tableau</span><span class="pill">ETL</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-head"><h2><span class="idx">02</span> Now Streaming — Projects</h2></div>
+  <p class="section-sub">A trilogy in preparing data that machines can actually trust.</p>
+  <div class="row-scroll">
+
+    <div class="card">
+      <span class="card-tag">Episode I · NLP</span>
+      <h3>NLP Data Pipeline for Grammar Assistance</h3>
+      <ul>
+        <li>Sourced and processed raw text corpora using NLTK and spaCy for tokenization, lemmatization, and POS tagging.</li>
+        <li>Curated custom datasets for paraphrasing and summarization with clear annotation guidelines.</li>
+        <li>Implemented vectorization to transform annotated text into machine-readable formats.</li>
+      </ul>
+      <div class="stack"><span class="pill">NLTK</span><span class="pill">spaCy</span><span class="pill">Vectorization</span></div>
+    </div>
+
+    <div class="card">
+      <span class="card-tag">Episode II · RAG</span>
+      <h3>Semantic Data Prep for a RAG System</h3>
+      <ul>
+        <li>Engineered the full data-prep workflow for a RAG conversational agent querying technical PDFs on AWS SageMaker.</li>
+        <li>Tested advanced chunking strategies to optimize raw text for semantic vectorization.</li>
+        <li>Built and managed a FAISS vector database, tuning quality and metadata to sharpen retrieval accuracy.</li>
+      </ul>
+      <div class="stack"><span class="pill">RAG</span><span class="pill">FAISS</span><span class="pill">AWS SageMaker</span></div>
+    </div>
+
+    <div class="card">
+      <span class="card-tag">Episode III · Conversational AI</span>
+      <h3>Conversational Data Curation for an AI Chatbot</h3>
+      <ul>
+        <li>Curated and annotated conversational datasets to fine-tune a generative AI chatbot for mental health support.</li>
+        <li>Labeled conversational intent and managed session context for safety and coherence.</li>
+        <li>Built validation scripts that improved the chatbot's reliability and conversational flow.</li>
+      </ul>
+      <div class="stack"><span class="pill">LLMs</span><span class="pill">Intent Labeling</span><span class="pill">Data QA</span></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="certs">
+  <div class="section-head"><h2><span class="idx">03</span> Mission Log — Certifications</h2></div>
+  <p class="section-sub">Checkpoints logged along the flight path.</p>
+  <div class="cert-grid">
+    <div class="cert">
+      <div class="cert-icon">DA</div>
+      <div><h4>Data Analytics with Python</h4><p>NPTEL Swayam · IIT Roorkee</p></div>
+    </div>
+    <div class="cert">
+      <div class="cert-icon">AI</div>
+      <div><h4>Certificate of Merit — AI for Real-World Applications</h4><p>IIT Kharagpur &amp; TCS iON</p></div>
+    </div>
+    <div class="cert">
+      <div class="cert-icon">DS</div>
+      <div><h4>Professional Data Science Certificate</h4><p>IBM</p></div>
+    </div>
+    <div class="cert">
+      <div class="cert-icon">PM</div>
+      <div><h4>Professional Project Management Certificate</h4><p>Google</p></div>
+    </div>
+    <div class="cert">
+      <div class="cert-icon">🏆</div>
+      <div><h4>TimeHacks — Hackathon Winner</h4><p>Synchronize 2024 · XIM University</p></div>
+    </div>
+    <div class="cert">
+      <div class="cert-icon">📄</div>
+      <div><h4>Published Research — IEEE Xplore</h4><p>Neuropsychiatric changes &amp; cognitive dysfunction in Alzheimer's, 2025</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-head"><h2><span class="idx">04</span> About the Creator</h2></div>
+  <div class="about-wrap">
+    <div class="about-visual">
+      <div class="ring ring2"></div>
+      <div class="ring ring1"></div>
+      <div class="core"></div>
+    </div>
+    <div class="about-text">
+      <p>I'm <b>Aaratrika</b> — an engineer who thinks of data the way an astronomer thinks of the sky: vast,
+      noisy, and full of signal if you know how to look. I studied Computer Science at XIM University, and
+      since then I've spent my time in the space between messy raw data and the clean, structured inputs
+      that AI models actually need to learn well.</p>
+      <p>My work sits at the intersection of <b>NLP, RAG systems, and applied machine learning</b> —
+      building annotation pipelines, tuning chunking strategies, and shaping datasets that keep models
+      grounded and honest. I care as much about the invisible groundwork of good data as I do about the
+      models that eventually use it.</p>
+      <p class="signature">— transmitting from Jharkhand, India</p>
+    </div>
+  </div>
+</section>
+
+<section id="hobbies">
+  <div class="section-head"><h2><span class="idx">05</span> Recommended For You — Off-Duty</h2></div>
+  <p class="section-sub">Because you liked exploring the unknown, here's what fills the rest of the orbit.</p>
+  <div class="hobby-grid">
+    <div class="hobby">
+      <span class="emoji">🔭</span>
+      <h4>Stargazing</h4>
+      <p>Tracing constellations and following the occasional meteor shower.</p>
+      <span class="match">98% Match</span>
+    </div>
+    <div class="hobby">
+      <span class="emoji">📚</span>
+      <h4>Sci-Fi Reading</h4>
+      <p>Losing hours to speculative fiction and world-building.</p>
+      <span class="match">95% Match</span>
+    </div>
+    <div class="hobby">
+      <span class="emoji">♟️</span>
+      <h4>Chess</h4>
+      <p>Slow, strategic games that scratch the same itch as debugging.</p>
+      <span class="match">91% Match</span>
+    </div>
+    <div class="hobby">
+      <span class="emoji">📷</span>
+      <h4>Photography</h4>
+      <p>Framing small, quiet moments — usually after dark.</p>
+      <span class="match">89% Match</span>
+    </div>
+    <div class="hobby">
+      <span class="emoji">🎨</span>
+      <h4>Sketching</h4>
+      <p>Doodling ideas before they become diagrams or datasets.</p>
+      <span class="match">87% Match</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo" style="justify-content:center;"><span class="dot"></span>ORBIT<span>.OS</span></div>
+  <p class="transmission">END OF TRANSMISSION — THANK YOU FOR WATCHING</p>
+</footer>
+
+<script>
+  // generate starfield
+  function makeStars(id, count, sizeRange, opacityBase){
+    const el = document.getElementById(id);
+    if(!el) return;
+    let frag = document.createDocumentFragment();
+    for(let i=0;i<count;i++){
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = (Math.random()*(sizeRange[1]-sizeRange[0])+sizeRange[0]).toFixed(2);
+      s.style.width = size+'px';
+      s.style.height = size+'px';
+      s.style.top = Math.random()*100+'%';
+      s.style.left = Math.random()*100+'%';
+      s.style.setProperty('--dur', (2+Math.random()*5)+'s');
+      s.style.animationDelay = (Math.random()*5)+'s';
+      frag.appendChild(s);
+    }
+    el.appendChild(frag);
+  }
+  makeStars('stars', 140, [0.6,2], 0.4);
+
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      const target = document.querySelector(a.getAttribute('href'));
+      if(target){ e.preventDefault(); target.scrollIntoView({behavior:'smooth', block:'start'}); }
+    });
+  });
+</script>
+
+</body>
+</html>
